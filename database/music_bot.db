@@ -1,0 +1,39 @@
+# ========== DATABASE FUNCTIONS ==========
+
+def get_db_connection():
+    """Get database connection."""
+    conn = sqlite3.connect('music_bot.db')
+    conn.row_factory = sqlite3.Row  # Optional: for dict-like rows
+    return conn
+
+def add_to_history(user_id: int, song_id: int):
+    """Add song to user's listening history."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "INSERT INTO listening_history (user_id, song_id) VALUES (?, ?)",
+        (user_id, song_id)
+    )
+    cursor.execute(
+        "UPDATE music SET play_count = play_count + 1 WHERE id = ?",
+        (song_id,)
+    )
+    conn.commit()
+    conn.close()
+
+def get_user_preferences(user_id: int):
+    """Get user preferences."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute(
+        "SELECT favorite_genres, liked_songs FROM user_preferences WHERE user_id = ?",
+        (user_id,)
+    )
+    row = cursor.fetchone()
+    conn.close()
+    
+    return row if row else (None, None)
+
+# Update other database functions similarly...
